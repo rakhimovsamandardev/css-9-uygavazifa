@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frontend Kids · 2-oy · 9-dars: Uyga vazifa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #032229;
+      --bg-canvas: #052c35;
+      --bg-card: #083843;
+      --bg-card-hover: #0b4452;
+      --bg-deep: #042128;
+      --cyan: #18e0f7;
+      --cyan-dim: rgba(24, 224, 247, 0.14);
+      --cyan-border: rgba(24, 224, 247, 0.35);
+      --yellow: #facc15;
+      --red: #fb7185;
+      --green: #34d399;
+      --text-main: #ffffff;
+      --text-muted: #93b7bf;
+      --grid-line: rgba(24, 224, 247, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    body.light-mode {
+      --bg-outer: #e6f2f5;
+      --bg-canvas: #f4fafb;
+      --bg-card: #ffffff;
+      --bg-card-hover: #eef8fa;
+      --bg-deep: #e8f4f7;
+      --cyan: #0284c7;
+      --cyan-dim: rgba(2, 132, 199, 0.12);
+      --cyan-border: rgba(2, 132, 199, 0.35);
+      --text-main: #082f38;
+      --text-muted: #4b6e76;
+      --grid-line: rgba(2, 132, 199, 0.07);
+      --border-subtle: rgba(8, 47, 56, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; width: 100%; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-outer);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      transition: background 0.25s, color 0.25s;
+      overflow: hidden;
+    }
+
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+
+    /* TOP BAR */
+    .topbar {
+      min-height: 60px; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; border-bottom: 1px solid var(--border-subtle); background: rgba(3, 34, 41, 0.92);
+      backdrop-filter: blur(8px); z-index: 20; flex-shrink: 0;
+    }
+    body.light-mode .topbar { background: rgba(255, 255, 255, 0.94); }
+
+    .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .circle-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-subtle);
+      background: var(--bg-card); color: var(--text-main); display: grid; place-items: center;
+      cursor: pointer; transition: 0.2s; flex-shrink: 0;
+    }
+    .circle-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .title-wrap { min-width: 0; }
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.2px; color: var(--cyan); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lesson-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .home-badge {
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--cyan-border);
+      background: var(--cyan-dim); color: var(--cyan); font-weight: 800; font-size: 11px; white-space: nowrap;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .slide-counter { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--text-muted); padding: 0 4px; white-space: nowrap; }
+    .slide-counter span { color: var(--text-main); }
+
+    /* STAGE */
+    .stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px 20px; overflow: hidden; min-height: 0; }
+    .blueprint-frame {
+      width: 100%; max-width: 1140px; height: 100%; max-height: 640px;
+      background-color: var(--bg-canvas);
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px solid var(--cyan-border); border-radius: 24px; position: relative;
+      padding: 24px 32px; display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38); overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+
+    .crosshair { position: absolute; color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: 15px; opacity: 0.55; pointer-events: none; }
+    .ch-tl { top: 10px; left: 14px; } .ch-tr { top: 10px; right: 14px; }
+    .ch-bl { bottom: 10px; left: 14px; } .ch-br { bottom: 10px; right: 14px; }
+
+    .slide { display: none; min-height: 100%; flex-direction: column; justify-content: space-between; gap: 14px; animation: fadeIn 0.25s ease; }
+    .slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tag-label { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    h1.slide-title { font-size: clamp(20px, 3vw, 29px); font-weight: 900; line-height: 1.18; margin-bottom: 4px; }
+    p.slide-sub { color: var(--text-muted); font-size: 14px; line-height: 1.45; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+
+    /* BUTTONS */
+    .action-btn {
+      background: var(--cyan); color: #032229; border: none; padding: 9px 16px; border-radius: 999px;
+      font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .ghost-btn {
+      background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-subtle);
+      padding: 7px 13px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .ghost-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .badge-cyan { background: var(--cyan); color: #032229; font-weight: 800; font-size: 12px; padding: 5px 12px; border-radius: 999px; display: inline-block; }
+    .tip-box { background: var(--bg-deep); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--text-muted); }
+
+    /* LAYOUTS */
+    .split-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; flex: 1; align-items: stretch; }
+    .card-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+
+    /* SLIDE 1: TRANSITION ANATOMY */
+    .anat-box {
+      background: #03191e; border: 1.5px solid var(--border-subtle); border-radius: 18px; padding: 22px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 18px;
+    }
+    .anat-formula { font-family: 'JetBrains Mono', monospace; font-size: clamp(15px, 2vw, 19px); font-weight: 800; line-height: 1.75; text-align: center; }
+    .speed-demo-btn {
+      background: blue; color: white; border: none; padding: 14px 28px; border-radius: 14px;
+      font-weight: 900; font-size: 15px; cursor: pointer; transition: transform 0.4s ease, background-color 0.4s ease;
+    }
+    .speed-demo-btn:hover { background: #10b981; transform: scale(1.16); }
+    .speed-demo-btn:active { transform: scale(0.95); }
+
+    /* SLIDE 2: TRANSFORM */
+    .code-pane { background: #03191e; border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; min-height: 220px; }
+    .tab-group { display: flex; gap: 6px; margin-bottom: 10px; }
+    .file-tab {
+      background: #083843; color: #93b7bf; border: 1px solid var(--border-subtle);
+      padding: 5px 12px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .file-tab.active { background: var(--cyan); color: #032229; border-color: var(--cyan); }
+    .code-pre { flex: 1; color: #7dd3fc; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.55; overflow: auto; white-space: pre; }
+
+    .browser-box { border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; border: 2px solid var(--cyan-border); background: #ffffff; color: #0f172a; min-height: 230px; }
+    .browser-bar { background: #e2e8f0; padding: 8px 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #cbd5e1; }
+    .b-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .b-addr { flex: 1; background: #ffffff; border-radius: 999px; padding: 3px 10px; font-size: 11px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+
+    .tf-row { display: flex; gap: 14px; justify-content: center; align-items: center; flex: 1; padding: 18px 10px; }
+    .tf-box {
+      width: 88px; height: 88px; border-radius: 14px; background: #c7d2fe; color: #1e1b4b;
+      display: grid; place-items: center; font-weight: 900; font-size: 13px; cursor: pointer;
+      border: 2px solid #818cf8; transition: transform 0.35s ease;
+    }
+    .tf-s:hover, .tf-s.active-tap { transform: scale(1.25); }
+    .tf-r:hover, .tf-r.active-tap { transform: rotate(45deg); }
+    .tf-t:hover, .tf-t.active-tap { transform: translateY(-18px); }
+
+    /* SLIDE 3: @KEYFRAMES */
+    @keyframes sakraBall {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-32px); }
+    }
+    .ball-el { font-size: 64px; display: inline-block; }
+    .ball-3 { animation: sakraBall 0.9s ease-in-out 3; }
+    .ball-inf { animation: sakraBall 0.9s ease-in-out infinite; }
+
+    /* SLIDE 4: QUIZ LIST (4 QUESTIONS) */
+    .quiz-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+    .q-card { background: var(--bg-card); border: 1.5px solid var(--border-subtle); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .q-card.ok { border-color: var(--green); background: rgba(52, 211, 153, 0.1); }
+    .q-card.bad { border-color: var(--red); background: rgba(251, 113, 133, 0.1); }
+    .q-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .q-btn {
+      background: var(--bg-deep); color: var(--text-main); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 8px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: left;
+    }
+    .q-btn:hover { border-color: var(--cyan); }
+    .q-btn.correct { border-color: var(--green); background: rgba(52, 211, 153, 0.25); color: var(--green); }
+    .q-btn.wrong { border-color: var(--red); background: rgba(251, 113, 133, 0.25); color: var(--red); }
+
+    /* SLIDE 5: FLIP CARDS (CENTERED BIG ANSWER) */
+    .cards-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; flex: 1; }
+    .flip-card {
+      background: var(--bg-card); border: 1.5px solid var(--border-subtle); border-radius: 18px;
+      padding: 18px; display: flex; flex-direction: column; cursor: pointer; transition: 0.2s;
+    }
+    .flip-card:hover { border-color: var(--cyan-border); }
+    .flip-card.revealed { border-color: var(--cyan); background: var(--bg-card-hover); }
+    .card-top { border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .card-num { font-size: 22px; font-weight: 900; color: var(--cyan); }
+    .card-ans {
+      flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+      color: var(--text-muted); font-weight: 700; font-size: 14px; line-height: 1.45; padding: 12px 6px;
+    }
+    .flip-card.revealed .card-ans { color: var(--text-main); font-size: 15.5px; font-weight: 800; }
+
+    /* SLIDE 6: HOMEWORK LIVE CARD */
+    .task-steps { display: flex; flex-direction: column; gap: 12px; margin: 6px 0; }
+    .task-step-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; }
+    .num-sq { width: 26px; height: 26px; border-radius: 7px; background: var(--cyan-dim); color: var(--cyan); font-weight: 800; display: grid; place-items: center; flex-shrink: 0; }
+
+    .hw-demo-card {
+      background: white; color: #0f172a; padding: 18px; border-radius: 16px;
+      border: 2px solid #cbd5e1; width: 100%; max-width: 260px; margin: auto; text-align: left;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hw-demo-card:hover { transform: translateY(-8px); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); }
+    .hw-demo-btn {
+      background: blue; color: white; border: none; padding: 8px 18px; border-radius: 9px;
+      font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 10px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+    .hw-demo-btn:hover { background: purple; transform: scale(1.06); }
+    .hw-demo-btn:active { transform: scale(0.95); }
+
+    /* BOTTOM BAR */
+    .bottombar {
+      min-height: 58px; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      border-top: 1px solid var(--border-subtle); background: rgba(3, 34, 41, 0.94); flex-shrink: 0;
+    }
+    body.light-mode .bottombar { background: rgba(255, 255, 255, 0.96); }
+    .nav-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+    .progress-wrap { flex: 1; max-width: 720px; min-width: 0; }
+    .section-name { font-size: 13px; font-weight: 700; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .segments { display: flex; gap: 6px; }
+    .seg { height: 6px; flex: 1; border-radius: 999px; background: rgba(255, 255, 255, 0.16); cursor: pointer; }
+    body.light-mode .seg { background: rgba(8, 47, 56, 0.16); }
+    .seg.done { background: var(--cyan); }
+
+    @media (max-width: 900px) {
+      .split-2, .quiz-list, .cards-4 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar, .bottombar { padding: 8px 12px; }
+      .home-badge { display: none; }
+      .stage { padding: 8px 10px; }
+      .blueprint-frame { padding: 18px 16px; border-radius: 18px; max-height: 100%; }
+      .crosshair { display: none; }
+      .q-opts { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="circle-btn" onclick="goSlide(0)" title="Boshiga qaytish">←</button>
+      <div class="title-wrap">
+        <div class="eyebrow">FRONTEND · 2-OY · 9-DARS</div>
+        <div class="lesson-title">Transition va animatsiya</div>
+      </div>
+    </div>
+
+    <div class="home-badge">🏠 UYDA TAKRORLASH</div>
+
+    <div class="top-right">
+      <button class="circle-btn" onclick="toggleSound()" id="soundBtn" title="Ovoz">🔇</button>
+      <div class="slide-counter"><span id="curNum">01</span>/<span id="totNum">06</span></div>
+      <button class="circle-btn" onclick="toggleTheme()" title="Tungi / Kunduzgi rejim">☾</button>
+      <button class="circle-btn" onclick="toggleFullscreen()" title="To‘liq ekran">⛶</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="blueprint-frame" id="scrollFrame">
+      <span class="crosshair ch-tl">+</span><span class="crosshair ch-tr">+</span>
+      <span class="crosshair ch-bl">+</span><span class="crosshair ch-br">+</span>
+
+      <!-- SLIDE 1: RECAP 1 — :hover, :active & transition -->
+      <section class="slide active" data-section="1. Takrorlash: :hover va transition">
+        <div class="header-row">
+          <div>
+            <div class="tag-label">&lt;takrorlash · 1/3&gt;</div>
+            <h1 class="slide-title"><code>:hover</code>, <code>:active</code> va <code>transition</code></h1>
+            <p class="slide-sub">Tezlikni tanlang va pastdagi tugma ustiga sichqoncha olib borib (yoki bosib) sinang:</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="ghost-btn" id="spBtn1" onclick="setTransSpeed('0.1s', this)">⚡ 0.1s</button>
+            <button class="action-btn" id="spBtn2" onclick="setTransSpeed('0.4s', this)">✨ 0.4s (eng yaxshi)</button>
+            <button class="ghost-btn" id="spBtn3" onclick="setTransSpeed('1.5s', this)">🐢 1.5s</button>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="anat-box">
+            <div class="anat-formula">
+              <span style="color:var(--yellow);">transition</span>:
+              <span style="color:var(--green);">transform</span>
+              <span id="transSecText" style="color:white;">0.4s</span>
+              <span style="color:var(--cyan);">ease</span>;
+            </div>
+            <button id="speedDemoBtn" class="speed-demo-btn">Meni sinab ko‘r!</button>
+            <div style="font-size:12px; color:var(--text-muted);">Sichqoncha borganda kattalashadi, bosganda kichrayadi.</div>
+          </div>
+
+          <div class="card-box">
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <h3 style="color:var(--cyan);">Eslab qoling (3 ta qoida):</h3>
+              <p>1. <b><code>:hover</code></b> — sichqoncha ustiga borganda; <b><code>:active</code></b> — bosib turgan payt.</p>
+              <p>2. <b><code>transition</code></b> har doim <b>asosiy qoidaga</b> (<code>.tugma</code>) yoziladi — shunda qaytishda ham silliq bo‘ladi.</p>
+              <p>3. Tugma va kartalar uchun eng qulay vaqt: <b><code>0.2s – 0.4s</code></b>.</p>
+            </div>
+            <div class="tip-box">💡 Soniyani yozishni unutmang: <code>0.3</code> emas, <code>0.3s</code>!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: RECAP 2 — transform -->
+      <section class="slide" data-section="2. Takrorlash: transform">
+        <div>
+          <div class="tag-label">&lt;takrorlash · 2/3&gt;</div>
+          <h1 class="slide-title"><code>transform</code> — 3 xil harakat</h1>
+          <p class="slide-sub">Qutilar ustiga sichqonchani olib boring (telefonda bosing) — qo‘shni qutilar joyidan qimirlamaydi!</p>
+        </div>
+
+        <div class="split-2">
+          <div class="code-pane">
+            <div class="tab-group">
+              <button class="file-tab active" id="tfTabCss" onclick="switchTfTab('css')">style.css</button>
+              <button class="file-tab" id="tfTabHtml" onclick="switchTfTab('html')">index.html</button>
+            </div>
+            <div class="code-pre" id="tfCodeCss">.quti {
+  transition: transform 0.35s;
+}
+
+.s:hover {
+  transform: scale(1.25);
+}
+
+.r:hover {
+  transform: rotate(45deg);
+}
+
+.t:hover {
+  transform: translateY(-18px);
+}</div>
+            <div class="code-pre" id="tfCodeHtml" style="display:none;">&lt;div class="qator"&gt;
+  &lt;div class="quti s"&gt;scale&lt;/div&gt;
+  &lt;div class="quti r"&gt;rotate&lt;/div&gt;
+  &lt;div class="quti t"&gt;translate&lt;/div&gt;
+&lt;/div&gt;</div>
+          </div>
+
+          <div class="browser-box">
+            <div class="browser-bar">
+              <span class="b-dot" style="background:#ef4444;"></span>
+              <span class="b-dot" style="background:#facc15;"></span>
+              <span class="b-dot" style="background:#22c55e;"></span>
+              <div class="b-addr">transform.html</div>
+            </div>
+            <div class="tf-row">
+              <div class="tf-box tf-s" onclick="tapBox(this)">scale</div>
+              <div class="tf-box tf-r" onclick="tapBox(this)">rotate</div>
+              <div class="tf-box tf-t" onclick="tapBox(this)">translate</div>
+            </div>
+            <div style="background:#f1f5f9; padding:10px 14px; font-size:12.5px; color:#334155;">
+              <b>scale()</b> — kattalashtirish · <b>rotate()</b> — burish · <b>translateY()</b> — tepaga/pastga surish.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: RECAP 3 — @keyframes -->
+      <section class="slide" data-section="3. Takrorlash: @keyframes">
+        <div class="header-row">
+          <div>
+            <div class="tag-label">&lt;takrorlash · 3/3&gt;</div>
+            <h1 class="slide-title"><code>@keyframes</code> — o‘zi ishlaydigan animatsiya</h1>
+            <p class="slide-sub">Sichqonchasiz o‘zi harakatlanadi: <code>0% → 50% → 100%</code></p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="action-btn" id="kfBtn3" onclick="setBallMode('3')">3 marta</button>
+            <button class="ghost-btn" id="kfBtnInf" onclick="setBallMode('infinite')">♾️ Cheksiz (infinite)</button>
+            <button class="ghost-btn" onclick="replayBall()">↻ Qayta</button>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <div class="code-pane">
+            <div class="tab-group"><span class="file-tab active">style.css</span></div>
+            <div class="code-pre" id="kfCodeView">@keyframes sakra {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-32px);
+  }
+}
+
+.top {
+  animation: sakra 0.9s ease-in-out 3;
+}</div>
+          </div>
+
+          <div class="browser-box" style="justify-content:space-between;">
+            <div class="browser-bar">
+              <span class="b-dot" style="background:#ef4444;"></span>
+              <span class="b-dot" style="background:#facc15;"></span>
+              <span class="b-dot" style="background:#22c55e;"></span>
+              <div class="b-addr">animatsiya.html</div>
+            </div>
+            <div style="flex:1; display:flex; align-items:flex-end; justify-content:center; padding-bottom:24px;">
+              <span id="bouncingBall" class="ball-el ball-3">⚽</span>
+            </div>
+            <div style="background:#f1f5f9; padding:10px 14px; font-size:12.5px; color:#334155;">
+              <code>@keyframes</code> — harakat ssenariysi · <code>animation</code> — elementga ulash.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: QUESTIONS PART 1 — QUICK TEST -->
+      <section class="slide" data-section="4. Savollar: Tezkor test">
+        <div class="header-row">
+          <div>
+            <div class="tag-label">&lt;savollar · 1/2&gt;</div>
+            <h1 class="slide-title">Tezkor test — to‘g‘ri javobni belgilang!</h1>
+            <p class="slide-sub">Har bir savolga bitta javob tanlang:</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge-cyan" id="quizScore">Natija: 0 / 4</span>
+            <button class="ghost-btn" onclick="resetQuiz()">↻ Qaytadan</button>
+          </div>
+        </div>
+
+        <div class="quiz-list" id="quizList"></div>
+      </section>
+
+      <!-- SLIDE 5: QUESTIONS PART 2 — CHECK YOURSELF (FLIP CARDS) -->
+      <section class="slide" data-section="5. Savollar: O‘zingizni tekshiring">
+        <div class="header-row">
+          <div>
+            <div class="tag-label">&lt;savollar · 2/2&gt;</div>
+            <h1 class="slide-title">Javobini bilasizmi?</h1>
+            <p class="slide-sub">Avval o‘zingiz o‘ylab javob bering, keyin kartani bosib tekshiring:</p>
+          </div>
+          <button class="ghost-btn" onclick="toggleAllReview(this)">Hammasini ochish</button>
+        </div>
+
+        <div class="cards-4" id="reviewGrid">
+          <div class="flip-card" onclick="toggleCard(this)">
+            <div class="card-top"><span class="card-num">01</span><b><code>transition</code> nima qiladi va qayerga yoziladi?</b></div>
+            <div class="card-ans" data-ans="O‘zgarishni silliq qiladi. Ikki tomonga ham silliq bo‘lishi uchun asosiy qoidaga (.tugma) yoziladi.">👁 Javobni ko‘rish</div>
+          </div>
+          <div class="flip-card" onclick="toggleCard(this)">
+            <div class="card-top"><span class="card-num">02</span><b><code>:hover</code> va <code>:active</code> ning farqi nima?</b></div>
+            <div class="card-ans" data-ans=":hover — sichqoncha ustiga borganda ishlaydi, :active — tugma bosilib turgan paytda ishlaydi.">👁 Javobni ko‘rish</div>
+          </div>
+          <div class="flip-card" onclick="toggleCard(this)">
+            <div class="card-top"><span class="card-num">03</span><b>Elementni kattalashtirish, burish va surish qaysilar?</b></div>
+            <div class="card-ans" data-ans="scale() — kattalashtirish, rotate() — burish, translateY() / translateX() — surish.">👁 Javobni ko‘rish</div>
+          </div>
+          <div class="flip-card" onclick="toggleCard(this)">
+            <div class="card-top"><span class="card-num">04</span><b><code>@keyframes</code> animatsiyasi to‘xtamay ishlashi uchun nima yoziladi?</b></div>
+            <div class="card-ans" data-ans="animation qoidasining oxiriga infinite so‘zi yoziladi. Masalan: animation: sakra 1s infinite;">👁 Javobni ko‘rish</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: HOMEWORK -->
+      <section class="slide" data-section="6. Uyga vazifa">
+        <div class="header-row">
+          <div>
+            <div class="tag-label">&lt;uyga-vazifa&gt;</div>
+            <h1 class="slide-title">Uyga vazifa: Jonli karta va tugma</h1>
+            <p class="slide-sub">Muddat: keyingi darsgacha. Tayyor bo‘lgach qisqa video yoki skrinshot yuboring!</p>
+          </div>
+          <button class="ghost-btn" onclick="goSlide(0)">↻ Boshidan takrorlash</button>
+        </div>
+
+        <div class="split-2">
+          <div class="card-box">
+            <div>
+              <div style="font-size:11px; font-weight:800; letter-spacing:1px; color:var(--cyan); margin-bottom:10px;">🧭 BAJARISH YO‘NALISHI:</div>
+              <div class="task-steps">
+                <div class="task-step-row"><span class="num-sq">1</span><span>O‘zingizning kartochkangizga (masalan, <b>Shaxmat to‘garagi</b> yoki sevimli o‘yiningiz) <code>transition: 0.3s</code> bering.</span></div>
+                <div class="task-step-row"><span class="num-sq">2</span><span>Karta ustiga sichqoncha borganda (<code>:hover</code>) u <code>transform: translateY(-8px)</code> bilan silliq ko‘tarilsin.</span></div>
+                <div class="task-step-row"><span class="num-sq">3</span><span>Tugmaga <code>:hover</code> (rang o‘zgarishi) va <code>:active</code> (<code>scale(0.95)</code>) qo‘shing.</span></div>
+                <div class="task-step-row"><span class="num-sq">4</span><span><code>@keyframes</code> yordamida kartadagi ikonkani (masalan, ♟️ yoki 🎮) o‘zi sakrab turadigan qiling.</span></div>
+              </div>
+            </div>
+            <div class="tip-box">💡 <b>Eslatma:</b> Kodni o‘zingiz mustaqil yozing! <code>transition</code> ni asosiy klassga yozishni unutmang.</div>
+          </div>
+
+          <div class="card-box" style="padding:14px;">
+            <div style="font-size:11px; font-weight:800; letter-spacing:1px; color:var(--text-muted); text-align:center;">SHUNDAY KO‘RINISHI KERAK (JONLI NAMUNA)</div>
+            <div class="browser-box" style="flex:1;">
+              <div class="browser-bar">
+                <span class="b-dot" style="background:#ef4444;"></span>
+                <span class="b-dot" style="background:#facc15;"></span>
+                <span class="b-dot" style="background:#22c55e;"></span>
+                <div class="b-addr">shaxmat-karta.html</div>
+              </div>
+              <div style="flex:1; background:#f1f5f9; padding:18px; display:flex; align-items:center; justify-content:center;">
+                <div class="hw-demo-card">
+                  <div style="font-size:18px; font-weight:900;">
+                    <span style="display:inline-block; animation: sakraBall 1.2s ease-in-out infinite;">♟️</span> Shaxmat to‘garagi
+                  </div>
+                  <p style="font-size:12.5px; color:#475569; margin-top:6px;">Har chorshanba 15:00 da. Karta va tugma ustiga olib boring!</p>
+                  <button class="hw-demo-btn">Yozilish</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="bottombar">
+    <div class="nav-left">
+      <button class="circle-btn" onclick="prevSlide()">‹</button>
+      <div class="progress-wrap">
+        <div class="section-name" id="bottomSectionName">1. Takrorlash: :hover va transition</div>
+        <div class="segments" id="segmentsBar"></div>
+      </div>
+    </div>
+    <button class="action-btn" onclick="nextSlide()">Keyingi ›</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+    let soundOn = false;
+
+    function beep(freq = 520, dur = 0.08) {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq; gain.gain.value = 0.06;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+      if (soundOn) beep(660, 0.1);
+    }
+
+    function buildSegments() {
+      const bar = document.getElementById('segmentsBar');
+      document.getElementById('totNum').textContent = String(slides.length).padStart(2, '0');
+      bar.innerHTML = '';
+      slides.forEach((_, idx) => {
+        const seg = document.createElement('div');
+        seg.className = 'seg' + (idx === 0 ? ' done' : '');
+        seg.onclick = () => goSlide(idx);
+        bar.appendChild(seg);
+      });
+    }
+
+    function goSlide(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = idx;
+      slides[currentSlide].classList.add('active');
+      document.getElementById('scrollFrame').scrollTop = 0;
+      document.getElementById('curNum').textContent = String(currentSlide + 1).padStart(2, '0');
+      document.getElementById('bottomSectionName').textContent = slides[currentSlide].dataset.section;
+      document.querySelectorAll('.seg').forEach((seg, i) => seg.classList.toggle('done', i <= currentSlide));
+      beep(480, 0.05);
+    }
+
+    function nextSlide() { goSlide(currentSlide + 1); }
+    function prevSlide() { goSlide(currentSlide - 1); }
+    function toggleTheme() { document.body.classList.toggle('light-mode'); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // TOUCH SWIPE SUPPORT
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // SLIDE 1: TRANSITION SPEED
+    function setTransSpeed(sec, btn) {
+      ['spBtn1', 'spBtn2', 'spBtn3'].forEach(id => document.getElementById(id).className = 'ghost-btn');
+      btn.className = 'action-btn';
+      document.getElementById('transSecText').textContent = sec;
+      document.getElementById('speedDemoBtn').style.transition = `transform ${sec} ease, background-color ${sec} ease`;
+      beep(660);
+    }
+
+    // SLIDE 2: TRANSFORM TABS & MOBILE TAP
+    function switchTfTab(tab) {
+      document.getElementById('tfTabCss').classList.toggle('active', tab === 'css');
+      document.getElementById('tfTabHtml').classList.toggle('active', tab === 'html');
+      document.getElementById('tfCodeCss').style.display = tab === 'css' ? 'block' : 'none';
+      document.getElementById('tfCodeHtml').style.display = tab === 'html' ? 'block' : 'none';
+    }
+    function tapBox(el) {
+      el.classList.add('active-tap');
+      setTimeout(() => el.classList.remove('active-tap'), 650);
+      beep(620);
+    }
+
+    // SLIDE 3: @KEYFRAMES BALL
+    let ballMode = '3';
+    function setBallMode(mode) {
+      ballMode = mode;
+      document.getElementById('kfBtn3').className = mode === '3' ? 'action-btn' : 'ghost-btn';
+      document.getElementById('kfBtnInf').className = mode === 'infinite' ? 'action-btn' : 'ghost-btn';
+      document.getElementById('kfCodeView').textContent =
+`@keyframes sakra {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-32px);
+  }
+}
+
+.top {
+  animation: sakra 0.9s ease-in-out ${mode};
+}`;
+      replayBall();
+    }
+    function replayBall() {
+      const ball = document.getElementById('bouncingBall');
+      ball.className = 'ball-el';
+      void ball.offsetWidth;
+      ball.className = 'ball-el ' + (ballMode === '3' ? 'ball-3' : 'ball-inf');
+      beep(680);
+    }
+
+    // SLIDE 4: QUICK QUIZ (4 QUESTIONS)
+    const quizData = [
+      {
+        q: '1. Hover ikki tomonga ham silliq bo‘lishi uchun transition qayerga yoziladi?',
+        opts: ['Asosiy qoidaga (.tugma)', 'Faqat .tugma:hover ga', '@keyframes ichiga', 'HTML faylga'],
+        ans: 0
+      },
+      {
+        q: '2. Elementni 45 gradusga burish uchun qaysi kod to‘g‘ri?',
+        opts: ['scale(45deg)', 'rotate(45deg)', 'translate(45deg)', 'turn(45)'],
+        ans: 1
+      },
+      {
+        q: '3. Quyidagi qaysi yozuvda XATO bor?',
+        opts: ['transition: 0.3s;', 'transform: scale(1.1);', '@keyframe sakra {}', 'animation: sakra 1s;'],
+        ans: 2
+      },
+      {
+        q: '4. Qutiga transform: translate(40px) bersak, qo‘shni qutilar nima qiladi?',
+        opts: ['Joyidan qimirlamaydi', 'Ular ham 40px suriladi', 'Kichrayib qoladi', 'Yo‘qolib qoladi'],
+        ans: 0
+      }
+    ];
+    let qScore = 0;
+
+    function renderQuiz() {
+      qScore = 0;
+      document.getElementById('quizScore').textContent = 'Natija: 0 / 4';
+      document.getElementById('quizList').innerHTML = quizData.map((item, qi) => `
+        <div class="q-card" id="qcard-${qi}">
+          <div style="font-weight:800; font-size:14px; line-height:1.35;">${item.q}</div>
+          <div class="q-opts">
+            ${item.opts.map((opt, oi) => `<button class="q-btn mono" onclick="answerQuiz(${qi}, ${oi}, this)">${opt}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qi, oi, btn) {
+      const card = document.getElementById('qcard-' + qi);
+      if (card.dataset.done) return;
+      card.dataset.done = '1';
+      const correctIdx = quizData[qi].ans;
+      const btns = card.querySelectorAll('.q-btn');
+      btns[correctIdx].classList.add('correct');
+      if (oi === correctIdx) {
+        card.classList.add('ok');
+        qScore++;
+        document.getElementById('quizScore').textContent = `Natija: ${qScore} / 4`;
+        beep(780, 0.1);
+      } else {
+        btn.classList.add('wrong');
+        card.classList.add('bad');
+        beep(240, 0.12);
+      }
+    }
+
+    function resetQuiz() { renderQuiz(); }
+
+    // SLIDE 5: FLIP CARDS
+    function toggleCard(el) {
+      el.classList.toggle('revealed');
+      const ansEl = el.querySelector('.card-ans');
+      ansEl.innerHTML = el.classList.contains('revealed') ? `✅ ${ansEl.dataset.ans}` : '👁 Javobni ko‘rish';
+      beep(620, 0.06);
+    }
+
+    function toggleAllReview(btn) {
+      const cards = document.querySelectorAll('#reviewGrid .flip-card');
+      const openAll = btn.textContent.includes('ochish');
+      cards.forEach(c => {
+        c.classList.toggle('revealed', openAll);
+        const ansEl = c.querySelector('.card-ans');
+        ansEl.innerHTML = openAll ? `✅ ${ansEl.dataset.ans}` : '👁 Javobni ko‘rish';
+      });
+      btn.textContent = openAll ? 'Hammasini yopish' : 'Hammasini ochish';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      buildSegments();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
